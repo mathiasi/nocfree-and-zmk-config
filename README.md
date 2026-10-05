@@ -481,8 +481,8 @@ suite expects before relying on it:
 Both deviations from the fork default are applied as user-config overrides, so
 the upstream repository is untouched: the two keymaps in config/, and
 config/nocfree_and.conf (idle timeout 60 s instead of 60 min, so the backlight
-actually switches off, plus the BLE stability settings and the re-pairing fix
-documented in that file).
+actually switches off, deep sleep after 10 min on battery, plus the BLE
+stability settings and the re-pairing fix documented in that file).
 
 `modules/ble-profile-name/` is built into the LEFT half, and only the left. It
 is an out-of-tree ZMK module that names the advertised device after the active
@@ -647,12 +647,15 @@ follows is computed as deadline + 3 ms rather than now + 3 ms and lands most of
 a fallback period away. Presses never resolve and the keyboard reads as dead
 rather than slow. Any out-of-band scan resets the deadline to now.
 
-### Deep sleep works, but is not enabled by default
+### Deep sleep: on, after ten minutes on battery
 
 The wake-source commit (2e5d9d0 on the fork, formerly patches/0002) adds the
 wake path and it is verified on hardware, both halves on
 battery: at the sleep timeout the Bluetooth link drops, and a keypress brings
-the keyboard back.
+the keyboard back. nocfree_and.conf turns it on for both layouts:
+
+    CONFIG_ZMK_SLEEP=y
+    CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=600000
 
 System OFF wakes on SENSE/DETECT, which is level-based. The GPIOTE edge event
 the scanner runs on does not survive System OFF, so the pm_action suspend hook
@@ -662,7 +665,7 @@ handler. INT is cleared first, by reading the expanders directly rather than
 through a scan, because a stale assertion turns System OFF into an immediate
 wake and the keyboard never sleeps at all.
 
-Three things to know before enabling it:
+Three things to know about it:
 
   - **The waking keypress is discarded.** It is consumed as the wake trigger.
   - **Waking is a reboot, not a resume.** The chip comes up from scratch and
@@ -671,16 +674,18 @@ Three things to know before enabling it:
   - **ZMK never sleeps on USB power.** activity.c gates on
     !is_usb_power_present(), so this only ever applies on battery.
 
-To enable it, add to nocfree_and.conf:
+Ten minutes is shorter than ZMK's default of fifteen, and much longer than the
+60 s the wake path was tested at -- at 60 s every pause to read something costs
+a lost keystroke and a reconnect. At ten it lands when you leave the desk.
+The ten-minute setting itself has not been timed on hardware; only the 60 s
+test build has.
 
-    CONFIG_ZMK_SLEEP=y
-    CONFIG_ZMK_IDLE_SLEEP_TIMEOUT=900000
+Which keyboards have it: the Mac keyboard, since its 2026-10-05 flash. Not
+the Windows keyboard, whose build predates the board-port changes -- it never
+deep-sleeps.
 
-900000 is ZMK's default, 15 minutes. The hardware testing used 60000 so the
-wake path could be exercised in a minute; at that setting every pause of a
-minute costs a lost keystroke and a reconnect, which is not worth it in daily
-use. This is a Kconfig change, so both halves recompile and both need
-reflashing.
+Changing the timeout, or turning sleep off (delete both lines), is a Kconfig
+change, so both halves recompile and both need reflashing.
 
 If it ever sleeps and will not wake: USB power is itself a wake source on this
 silicon, so plugging in should recover it. Failing that, the left half's
@@ -726,8 +731,9 @@ two earlier probes report the opposite.
 ## Caveats
 
 Community firmware, not vendor supported, flashed at your own risk.
-No deep sleep: the keyboard never powers down. Measured, not assumed -- see
-below.
+Deep sleep after 10 min on battery costs the keypress that wakes it, and the
+reconnect takes seconds -- see "Deep sleep" above. Current draw, awake or
+asleep, has never been measured.
 Battery readout is a stub and reads 100% permanently.
 Backlight is on/off only, starts off at every boot, and switches itself off
 after 60 s without a keystroke -- coming back as soon as you type. That last
