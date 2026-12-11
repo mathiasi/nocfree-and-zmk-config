@@ -17,15 +17,20 @@ named `NocFree_and_V2.4.5_*.uf2`.
 
 SHA256:
 
-    left (mac)       f63f7a40f6fedc01c867d70079c3303be56fd4141ca5547a4ca3dc32a84e2f08
+    left (mac)       3f3fd482c08d5b04f3f0d64e54303d8e40d2570ac98ca84d8da28dc8cd6953ae
     left (windows)   43cb0bc627132b7cf57e9ac5a913afadff51360b2526e4ef99d7f0cd6d9b94ce
     right            717415bd412abc57984c8f8df75ab7e8242bd2ee27aa110ceeead5f82ab7b24b
 
-The Mac keyboard runs these images: both halves flashed 2026-10-05 with
-left f63f7a40... and right 717415bd..., each half confirmed by serial and by a
-CURRENT.UF2 readback before the write. It previously ran the build from before
-the repository was restructured (left 89df0ae6..., right 51b29c33...),
-which the readbacks matched block for block.
+The Mac keyboard runs these images. The Mac left image changed on 2026-12-10,
+when the Mac keymap began holding a tapped Caps Lock down for 200 ms; the
+Windows left image and the right image rebuilt byte-identical. Its left half
+was flashed with 3f3fd482... on 2026-12-11, confirmed by serial and by a
+CURRENT.UF2 readback before the write, which matched the image it replaced,
+f63f7a40..., block for block. Its right half runs 717415bd..., flashed
+2026-10-05, when the left half got f63f7a40...; each half was confirmed the
+same way. Before that it ran the build from before the repository was
+restructured (left 89df0ae6..., right 51b29c33...), which the readbacks
+matched block for block.
 
 The Windows keyboard runs these images too: both halves flashed 2026-10-06
 with left 43cb0bc6... and right 717415bd..., confirmed the same way. It
