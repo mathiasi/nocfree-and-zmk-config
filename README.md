@@ -41,11 +41,12 @@ Verify before flashing:
     Get-FileHash firmware\zmk_nocfree_and_left_nordic_windows.uf2   (PowerShell)
 
 Most of this README describes the macOS layout. The Windows layout is the
-same build with a different keymap. Four things differ, all described under
+same build with a different keymap. Five things differ, all described under
 "The Windows layout" below: the F-row, the bottom row, the two ISO keys that
-macOS maps the opposite way round from every other host, and a left-half key
-to clear a Bluetooth profile. Everything else — the rest of the Fn layer, the
-Nav layer, the recovery keys, the Kconfig — is identical.
+macOS maps the opposite way round from every other host, a left-half key
+to clear a Bluetooth profile, and how long a tapped Caps Lock is held down.
+Everything else — the rest of the Fn layer, the Nav layer, the recovery keys,
+the Kconfig — is identical.
 
 ## Repository layout
 
@@ -97,7 +98,10 @@ the Windows counterpart of `dfu-touch.sh` and is kept for the other machine.
 
 Three layers: Base, Fn, and Nav (held with Caps Lock).
 
-Caps Lock held is the navigation layer; tapped it is still Caps Lock.
+Caps Lock held is the navigation layer; tapped it is still Caps Lock. The tap
+is sent as Caps Lock held down for 200 ms, because macOS ignores a Caps Lock
+press shorter than that, and a hold-tap would otherwise send one that lasts
+no time at all. Holding Caps Lock still gives the layer straight away.
 
     Caps + I     up
     Caps + J/K/L left / down / right
@@ -177,7 +181,7 @@ macOS.
 
 `config/windows.keymap`, for the sibling unit. The Nav layer, the recovery
 keys, the rest of the Fn layer and the Kconfig are the ones described above.
-Four things differ, on purpose:
+Five things differ, on purpose:
 
 The F-row is the one NocFree ships: plain F1-F12 unmodified, the shortcuts
 behind Fn. Windows needs no matching setting. Fn+F3 and Fn+F4 send the same
@@ -201,6 +205,10 @@ Backspace is a right-half key, so Fn+Backspace only reaches the left half
 while the split link is up, and a broken link is when clearing a profile is
 most needed. ½ is a left-half key, so it always works. The Mac layout leaves
 that slot unbound.
+
+A tapped Caps Lock is a plain Caps Lock: pressed and released at once.
+Windows takes that as a tap. The Mac layout holds it down for 200 ms instead,
+because macOS ignores a press that short.
 
 ## Telling the halves apart
 
@@ -748,13 +756,16 @@ by eye on a different unit, to match the halves and to keep a capacitor from
 whining at low duty. If this unit wants more light, that is the number to
 raise.
 Developed and tested on Linux; the Windows sibling is in daily use. This macOS
-configuration differs from it in the four places listed under "The Windows
+configuration differs from it in the five places listed under "The Windows
 layout".
 
-Two macOS-specific notes, neither a defect in the firmware:
+Two macOS-specific notes:
 
   - Fn+Home sends Print Screen, which macOS does not act on. Screenshots are
     Cmd-Shift-3/4/5. The binding is left in place so the two configurations
     differ only where they have to.
-  - macOS deliberately delays Caps Lock, so a very quick tap may not toggle it.
-    Holding Caps Lock is the Nav layer and is unaffected.
+  - macOS deliberately delays Caps Lock: it ignores a press shorter than some
+    threshold. A hold-tap sends a tap's press and release back to back, so
+    before this layout held the tap down for 200 ms, tapping Caps Lock never
+    toggled it on a Mac. 200 ms is QMK's advice for macOS; if a tap still goes
+    missing, raise tap-ms in caps_tap in config/mac.keymap.

@@ -12,11 +12,13 @@
 
 /*
  * Windows layout, Nordic ISO, Control and Fn keycaps swapped. The macOS
- * layout is config/mac.keymap. The two differ on purpose in four places:
+ * layout is config/mac.keymap. The two differ on purpose in five places:
  * the bottom row, the two ISO keys macOS crosses (uncrossed here), the
- * F-row (F1-F12 unmodified here, shortcuts behind Fn), and Fn+` as a
- * left-half clear-profile. Never copy one file over the other; a change
- * that belongs on both is made in both, by hand.
+ * F-row (F1-F12 unmodified here, shortcuts behind Fn), Fn+` as a
+ * left-half clear-profile, and a tapped Caps Lock, sent as an instant tap
+ * here and held down for 200 ms there because macOS ignores one that short.
+ * Never copy one file over the other; a change that belongs on both is made
+ * in both, by hand.
  */
 
 /*

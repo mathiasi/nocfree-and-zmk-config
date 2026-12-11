@@ -5,8 +5,9 @@
 #
 # Two layouts, both Nordic ISO: macOS and Windows. The keymaps differ on
 # purpose -- bottom row, the two crossed ISO keys, the F-row, a left-half
-# clear-profile on Windows -- and must never be copied over each other; see the
-# header of each .keymap. Only the left half links a keymap, so the right
+# clear-profile on Windows, a held Caps Lock tap on macOS -- and must never be
+# copied over each other; see the header of each .keymap. Only the left half
+# links a keymap, so the right
 # image is shared by both and is built once (it still needs a keymap to
 # configure, and any of them gives the same bytes).
 #

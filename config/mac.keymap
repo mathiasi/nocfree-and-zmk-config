@@ -12,10 +12,12 @@
 
 /*
  * macOS layout, Nordic ISO, factory keycaps (Fn outermost). The Windows
- * layout is config/windows.keymap. The two differ on purpose in four
+ * layout is config/windows.keymap. The two differ on purpose in five
  * places: the bottom row, the crossed ISO keys described below, the F-row
- * (shortcuts unmodified here, F1-F12 behind Fn), and Fn+` -- the key left
- * of 1 -- which clears the Bluetooth profile there and is unbound here.
+ * (shortcuts unmodified here, F1-F12 behind Fn), Fn+` -- the key left
+ * of 1 -- which clears the Bluetooth profile there and is unbound here, and
+ * a tapped Caps Lock, which is held down for 200 ms here so macOS will
+ * accept it (see caps_tap below) and sent as an instant tap there.
  * Never copy one file over the other; a change that belongs on both is made
  * in both, by hand.
  */
@@ -176,14 +178,41 @@
          * trade-off is that pressing another key while Caps is still held
          * always means the layer -- which is what you want here, because Caps
          * Lock is a key you tap on its own and essentially never chord.
+         *
+         * The tap is &caps_tap, not &kp CAPS; see below. Like &boot_reset,
+         * the hold-tap passes it a parameter it takes none of, so the base
+         * layer binds &caps_nav 2 0.
          */
         caps_nav: caps_lock_or_nav {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
-            bindings = <&mo>, <&kp>;
+            bindings = <&mo>, <&caps_tap>;
             tapping-term-ms = <200>;
             flavor = "hold-preferred";
             display-name = "Caps/Nav";
+        };
+
+        /*
+         * Caps Lock, held down for 200 ms, for the tap above.
+         *
+         * A hold-tap knows it was a tap only when the key comes up, so with
+         * a plain &kp CAPS it sends Caps Lock's press and release back to
+         * back: a press that lasts no time at all. macOS deliberately
+         * ignores a Caps Lock press that short, to stop accidental Caps
+         * Lock, so on a Mac a tap never toggled it. Windows has no such
+         * delay, which is why the Windows keymap still uses &kp CAPS.
+         *
+         * 200 ms is QMK's advice for macOS (TAP_HOLD_CAPS_DELAY, "200 or
+         * higher"); QMK itself defaults to 80. If a tap still goes missing,
+         * raise tap-ms. Holding the key is unaffected: that is still the Nav
+         * layer, decided as soon as another key goes down.
+         */
+        caps_tap: caps_lock_tap {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            tap-ms = <200>;
+            bindings = <&macro_tap &kp CAPS>;
+            display-name = "Caps Lock";
         };
     };
 
@@ -202,7 +231,7 @@
                 &kp TAB   &kp Q     &kp W     &kp E     &kp R     &kp T
                 &kp Y     &kp U     &kp I     &kp O     &kp P     &kp LBKT  &kp RBKT  &kp PG_DN
 
-                &caps_nav 2 CAPS    &kp A     &kp S     &kp D     &kp F     &kp G
+                &caps_nav 2 0       &kp A     &kp S     &kp D     &kp F     &kp G
                 &kp H     &kp J     &kp K     &kp L     &kp SEMI  &kp SQT   &kp NON_US_HASH &kp RET
 
                 &kp LSHFT &kp GRAVE &kp Z     &kp X     &kp C     &kp V     &kp B
